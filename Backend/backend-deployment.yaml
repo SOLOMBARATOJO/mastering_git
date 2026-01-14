@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: my-backend:latest  # remplacer par ton image
+          ports:
+            - containerPort: 5000
+          env:
+            - name: DB_HOST
+              value: "host.docker.internal" # pour accéder à MySQL sur WSL depuis docker
+            - name: DB_USER
+              value: "appuser"
+            - name: DB_PASSWORD
+              value: "apppassword"
+            - name: DB_NAME
+              value: "mini_project"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+spec:
+  selector:
+    app: backend
+  ports:
+    - protocol: TCP
+      port: 5000
+      targetPort: 5000
+  type: ClusterIP
